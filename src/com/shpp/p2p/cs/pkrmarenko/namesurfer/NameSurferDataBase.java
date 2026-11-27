@@ -15,6 +15,7 @@ import javax.swing.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
 
 public class NameSurferDataBase implements NameSurferConstants {
@@ -46,9 +47,9 @@ public class NameSurferDataBase implements NameSurferConstants {
     }
 
     /**
-     * Returns the NameSurferEntry associated with this name, if one
-     * exists.  If the name does not appear in the database, this
-     * method returns null.
+     * метод получает имя из программы
+     * ишет имя в hashMap если находит возврашает
+     * если не находит возврашает null
      */
     public NameSurferEntry findEntry(String name) {
         if (nameSurfersMap.get(name) != null) {
@@ -58,17 +59,27 @@ public class NameSurferDataBase implements NameSurferConstants {
 
     }
 
+    /**
+     * метот извлекает имя из строки и возврашает его
+     * @param filename строка из файла в которой хранится имя и ранги имени по годам
+     * @return только имя от строки
+     */
     private String extractName(String filename) {
         int number = filename.indexOf(" ");
         return filename.substring(0, number).toLowerCase();
     }
 
+    /**
+     * метод извлекает ранги имени и возврашает массив рангов
+     * @param input строка ииз файла состоит из имени и рангов по годам
+     * @return массив интов состоит из рангов уже в инт состоянии
+     */
     private int[] extractNumbers(String input) {
         String[] parts = input.trim().split(" ");
-        int[] numbers = new int[input.length() - 1];
-
+        int[] numbers = new int[N_DECADES];
         for (int i = 1; i < parts.length; i++) {
             numbers[i - 1] = Integer.parseInt(parts[i]);
+
         }
         return numbers;
     }
