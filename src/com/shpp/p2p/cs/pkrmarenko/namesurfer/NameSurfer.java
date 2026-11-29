@@ -36,7 +36,7 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
         add(buttonDeleteGrid, BorderLayout.NORTH);
         add(objGraph);
 
-        foundName.setActionCommand(buttonClear.getText());
+        foundName.setActionCommand(buttonClear.getText().trim());
         addActionListeners();
 
         // Key listener to handle 'Enter' press inside the text field for quick submission
@@ -82,7 +82,7 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
      * if found, or displays an error dialog box otherwise.
      */
     private void actionAfterEnter() {
-        objEntry = objData.findEntry(foundName.getText());
+        objEntry = objData.findEntry(foundName.getText().trim());
         if (objEntry != null) {
             objGraph.addEntry(objEntry);
         } else {

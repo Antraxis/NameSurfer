@@ -8,18 +8,19 @@ package com.shpp.p2p.cs.pkrmarenko.namesurfer;
  * of that name for each decade stretching back to 1900.
  */
 
+import java.util.Arrays;
+
 public class NameSurferEntry implements NameSurferConstants {
 
-    // Variable for the name extracted from the data line.
-    // Used by the getName method.
-    String nameLine;
+    /**
+     * Переменная используется для хранения имени вырезанного и строки
+     */
+    String nameOnLine;
 
-    // Array of integers parsed from the data line.
-    // Used to retrieve the rank of the name by decades.
-    int[] result;
-
-    // StringBuilder used to format the rank numbers for the toString method.
-    StringBuilder numberForToString = new StringBuilder();
+    /**
+     * Массив рангов имени расположенных по очереди как идут года
+     */
+    int[] ranksName;
 
     /**
      * Creates a new NameSurferEntry from a data line as it appears
@@ -30,16 +31,9 @@ public class NameSurferEntry implements NameSurferConstants {
      * @param line a single line of text from the database file
      */
     public NameSurferEntry(String line) {
-        // Initialize the array to hold ranks for all decades (plus space for safety)
-        result = new int[N_DECADES + 1];
+        nameOnLine = extractName(line);
+        ranksName = extractNumbers(line);
 
-        String[] splitLine = line.split(" ");
-        nameLine = splitLine[0];
-
-        for (int i = 1; i < splitLine.length; i++) {
-            result[i] = Integer.parseInt(splitLine[i]);
-            numberForToString.append(splitLine[i]).append(" ");
-        }
     }
 
     /**
@@ -48,7 +42,7 @@ public class NameSurferEntry implements NameSurferConstants {
      * @return the name string
      */
     public String getName() {
-        return nameLine;
+        return nameOnLine;
     }
 
     /**
@@ -60,11 +54,34 @@ public class NameSurferEntry implements NameSurferConstants {
      * @return the rank of the name in the given decade
      */
     public int getRank(int decade) {
-        int walkDecade = (decade - START_DECADE) / INTERVAL + 1;
-        if (walkDecade >= 0 && walkDecade < result.length) {
-            return result[walkDecade];
+        return ranksName[(decade - START_DECADE )/INTERVAL_BETWEEN_YEARS];
+    }
+
+    /**
+     * метод извлекает ранги имени и возврашает массив рангов
+     *
+     * @param input строка ииз файла состоит из имени и рангов по годам
+     * @return массив интов состоит из рангов уже в инт состоянии
+     */
+    private int[] extractNumbers(String input) {
+        String[] parts = input.trim().split("\\s+");
+        int[] numbers = new int[N_DECADES];
+        for (int i = 1; i < parts.length; i++) {
+            numbers[i - 1] = Integer.parseInt(parts[i]);
+
         }
-        return 0;
+        return numbers;
+    }
+
+    /**
+     * метот извлекает имя из строки и возврашает его
+     *
+     * @param filename строка из файла в которой хранится имя и ранги имени по годам
+     * @return только имя от строки
+     */
+    private String extractName(String filename) {
+        int number = filename.indexOf(" ");
+        return filename.substring(0, number).toLowerCase();
     }
 
     /**
@@ -74,6 +91,7 @@ public class NameSurferEntry implements NameSurferConstants {
      * @return string representation of the entry
      */
     public String toString() {
-        return nameLine + "[" + numberForToString.toString().trim() + "]";
+
+        return nameOnLine + " " + Arrays.toString(ranksName);
     }
 }

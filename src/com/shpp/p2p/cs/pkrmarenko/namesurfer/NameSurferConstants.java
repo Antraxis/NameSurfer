@@ -64,7 +64,7 @@ public interface NameSurferConstants {
     /**
      * the constant used for  the time interval in years
      */
-    int INTERVAL = 10;
+    int INTERVAL_BETWEEN_YEARS = 10;
     /**
      * the constant user for interval colors of graph
      */

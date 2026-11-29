@@ -9,7 +9,10 @@ package com.shpp.p2p.cs.pkrmarenko.namesurfer;
  * or the window is resized.
  */
 
-import acm.graphics.*;
+import acm.graphics.GCanvas;
+import acm.graphics.GLabel;
+import acm.graphics.GLine;
+import acm.graphics.GOval;
 
 import java.awt.*;
 import java.awt.event.ComponentEvent;
@@ -89,7 +92,7 @@ public class NameSurferGraph extends GCanvas
             createLine(newline, GRAPH_MARGIN_SIZE / 2.0, newline, getHeight() - GRAPH_MARGIN_SIZE / 2.0, COLOR_LINE);
             createLabel(decadeText, newline, getHeight() - GRAPH_MARGIN_SIZE / 2.0, MOVE_TEXT, MOVE_TEXT, SIZE_TEXT_AGE_NAME);
             newline += wight;
-            decade += INTERVAL;
+            decade += INTERVAL_BETWEEN_YEARS;
         }
     }
 
@@ -106,7 +109,7 @@ public class NameSurferGraph extends GCanvas
             if (!graph.isEmpty()) {
                 for (int i = 0; i < graph.size(); i++) {
                     String name = graph.get(i).getName();
-                    double pointOfName = pointOfGraph(graph.get(i), decade, 0);
+                    double pointOfName = pointOfGraph(graph.get(i), decade);
                     createLabel(name, newline, pointOfName, 0, HEIGHT_NAME, SIZE_TEXT_AGE_NAME);
                     createOval(newline, pointOfName, colors[i % COLORS_COUNT]);
 
@@ -114,14 +117,14 @@ public class NameSurferGraph extends GCanvas
                         // Create a graph line starting from the second decade to use the previous value
                         // and avoid going out of array bounds.
                         // Drawing is performed using the points obtained for rendering the name.
-                        double pointOfRank1 = pointOfGraph(graph.get(i), decade, INTERVAL);
+                        double pointOfRank1 = pointOfGraph(graph.get(i), decade-INTERVAL_BETWEEN_YEARS);
                         createLine(newline, pointOfName, newline - (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES,
                                 pointOfRank1, colors[i % COLORS_COUNT]);
                     }
                 }
             }
             newline += wight;
-            decade += INTERVAL;
+            decade += INTERVAL_BETWEEN_YEARS;
         }
     }
 
@@ -131,11 +134,11 @@ public class NameSurferGraph extends GCanvas
      *
      * @param nameEntry the object storing name data located within the graph array
      * @param decade    the year for which the point height on the coordinate axis is calculated
-     * @param time      the time interval offset used for the graph segment
+     *                  //     * @param time      the time interval offset used for the graph segment
      * @return the Y-axis coordinate height for the point
      */
-    public double pointOfGraph(NameSurferEntry nameEntry, int decade, int time) {
-        int rank = nameEntry.getRank(decade - time);
+    public double pointOfGraph(NameSurferEntry nameEntry, int decade) {
+        int rank = nameEntry.getRank(decade);
         if (rank != 0) {
             return GRAPH_MARGIN_SIZE + ((rank - 1.0) / (MAX_RANK - 1.0)) * ((getHeight() - GRAPH_MARGIN_SIZE) - GRAPH_MARGIN_SIZE);
         } else {
