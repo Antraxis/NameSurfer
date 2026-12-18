@@ -6,8 +6,6 @@ import com.shpp.cs.a.simple.SimpleProgram;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 
 public class NameSurfer extends SimpleProgram implements NameSurferConstants {
 
@@ -35,27 +33,9 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
         add(buttonClear, BorderLayout.NORTH);
         add(buttonDeleteGrid, BorderLayout.NORTH);
         add(objGraph);
-
         foundName.setActionCommand(buttonClear.getText().trim());
         addActionListeners();
-
-        // Key listener to handle 'Enter' press inside the text field for quick submission
-        foundName.addKeyListener(new KeyListener() {
-            @Override
-            public void keyTyped(KeyEvent keyEvent) {
-            }
-
-            @Override
-            public void keyPressed(KeyEvent keyEvent) {
-                if (keyEvent.getKeyCode() == KeyEvent.VK_ENTER) {
-                    actionAfterEnter();
-                }
-            }
-
-            @Override
-            public void keyReleased(KeyEvent keyEvent) {
-            }
-        });
+        foundName.addActionListener(this);
     }
 
     /**
@@ -68,12 +48,12 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == buttonName) {
             actionAfterEnter();
-        }
-        if (e.getSource() == buttonClear) {
+        } else if (e.getSource() == buttonClear) {
             objGraph.clear();
-        }
-        if (e.getSource() == buttonDeleteGrid) {
+        } else if (e.getSource() == buttonDeleteGrid) {
             objGraph.deleteGrid();
+        } else if (e.getSource() == foundName) {
+            actionAfterEnter();
         }
     }
 

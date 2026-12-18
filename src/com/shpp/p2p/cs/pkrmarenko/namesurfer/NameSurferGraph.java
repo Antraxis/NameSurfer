@@ -84,6 +84,7 @@ public class NameSurferGraph extends GCanvas
 
         // Create top and bottom boundary lines
         createLine(GRAPH_MARGIN_SIZE, GRAPH_MARGIN_SIZE, getWidth() - GRAPH_MARGIN_SIZE, GRAPH_MARGIN_SIZE, COLOR_LINE);
+
         createLine(GRAPH_MARGIN_SIZE, getHeight() - GRAPH_MARGIN_SIZE, getWidth() - GRAPH_MARGIN_SIZE, getHeight() - GRAPH_MARGIN_SIZE, COLOR_LINE);
 
         // Loop to create vertical grid lines and decade labels
@@ -160,7 +161,7 @@ public class NameSurferGraph extends GCanvas
     public void componentShown(ComponentEvent e) {
     }
 
-    public void createLine(double x, double y, double x2, double y2, Color color) {
+    private void createLine(double x, double y, double x2, double y2, Color color) {
         GLine Line = new GLine(x, y, x2, y2);
         Line.setColor(color);
         add(Line);
@@ -176,7 +177,7 @@ public class NameSurferGraph extends GCanvas
      * @param heightForY additional offset added to the Y coordinate
      * @param size       the font size of the label text
      */
-    public void createLabel(String text, double x, double y, double heightForX, double heightForY, int size) {
+    private void createLabel(String text, double x, double y, double heightForX, double heightForY, int size) {
         GLabel label = new GLabel(text, x + heightForX, y + heightForY);
         label.setColor(Color.BLACK);
         label.setFont(new Font(FONT_NAME, Font.BOLD, size));
@@ -190,7 +191,7 @@ public class NameSurferGraph extends GCanvas
      * @param y     the Y coordinate of the point
      * @param color the fill color for the oval point
      */
-    public void createOval(double x, double y, Color color) {
+    private void createOval(double x, double y, Color color) {
         if (y == getHeight() - GRAPH_MARGIN_SIZE) {
             createLabel(MAX_RANK_TOKEN, x, y, 0, MAX_RANK_TOKEN_Y_OFFSET, MAX_RANK_TOKEN_SIZE);
         } else {
