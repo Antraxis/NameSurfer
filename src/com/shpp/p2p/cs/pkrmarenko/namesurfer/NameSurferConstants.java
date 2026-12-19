@@ -117,6 +117,10 @@ public interface NameSurferConstants {
      * Columns count (width) for the text field input
      */
     int TEXT_FIELD_COLUMNS = 25;
+    /**
+     * Colol for lebel of date  and label point
+     */
+    Color FIELD_COLOR = Color.BLACK;
 
 
 }

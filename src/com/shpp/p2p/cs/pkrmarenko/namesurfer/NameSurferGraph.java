@@ -23,10 +23,12 @@ public class NameSurferGraph extends GCanvas
         implements NameSurferConstants, ComponentListener {
 
     // List of entries received from the database
-    ArrayList<NameSurferEntry> graph = new ArrayList<>();
+    private final ArrayList<NameSurferEntry> graph = new ArrayList<>();
 
     // Array used for storing graph colors as well as grid elements
-    Color[] colors = new Color[]{Color.BLUE, Color.RED, Color.MAGENTA, Color.BLACK};
+    private final Color[] colors = new Color[]{Color.BLUE, Color.RED, Color.MAGENTA, Color.BLACK};
+
+    private boolean grid = true;
 
     /**
      * Creates a new NameSurferGraph object that displays the data.
@@ -40,7 +42,6 @@ public class NameSurferGraph extends GCanvas
      */
     public void clear() {
         graph.clear();
-        removeAll();
         update();
     }
 
@@ -50,15 +51,15 @@ public class NameSurferGraph extends GCanvas
      * simply stores the entry; the graph is drawn by calling update.
      */
     public void addEntry(NameSurferEntry entry) {
-        if (entry != null) {
+        if (entry != null && !graph.contains(entry)) {
             graph.add(entry);
             update();
         }
     }
 
     public void deleteGrid() {
-        removeAll();
-        drawGraphName();
+        grid = !grid;
+        update();
     }
 
     /**
@@ -69,7 +70,10 @@ public class NameSurferGraph extends GCanvas
      * the size of the canvas changes.
      */
     public void update() {
-        createGridForGraph();
+        removeAll();
+        if (grid) {
+            createGridForGraph();
+        }
         drawGraphName();
     }
 
@@ -77,23 +81,33 @@ public class NameSurferGraph extends GCanvas
      * Draws the application grid with decade indicators and boundary lines.
      */
     private void createGridForGraph() {
-        // Variables modified at each step of the program to draw the next interval
-        double wight = (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES;
-        double newline = GRAPH_MARGIN_SIZE;
-        int decade = START_DECADE;
+        double plotWidth = getWidth() - GRAPH_MARGIN_SIZE * 2.0;
+        double decadeWidth = plotWidth / N_DECADES;
 
-        // Create top and bottom boundary lines
-        createLine(GRAPH_MARGIN_SIZE, GRAPH_MARGIN_SIZE, getWidth() - GRAPH_MARGIN_SIZE, GRAPH_MARGIN_SIZE, COLOR_LINE);
+        createHorizontalBoundaryLines();
+        createVerticalLines(decadeWidth);
+    }
 
-        createLine(GRAPH_MARGIN_SIZE, getHeight() - GRAPH_MARGIN_SIZE, getWidth() - GRAPH_MARGIN_SIZE, getHeight() - GRAPH_MARGIN_SIZE, COLOR_LINE);
+    private void createHorizontalBoundaryLines() {
+        double left = GRAPH_MARGIN_SIZE;
+        double right = getWidth() - GRAPH_MARGIN_SIZE;
+        double top = GRAPH_MARGIN_SIZE;
+        double bottom = getHeight() - GRAPH_MARGIN_SIZE;
 
-        // Loop to create vertical grid lines and decade labels
+        createLine(left, top, right, top, COLOR_LINE);
+        createLine(left, bottom, right, bottom, COLOR_LINE);
+    }
+
+    private void createVerticalLines(double decadeWidth) {
+        double top = GRAPH_MARGIN_SIZE / 2.0;
+        double bottom = getHeight() - GRAPH_MARGIN_SIZE / 2.0;
+
         for (int i = 0; i < N_DECADES; i++) {
-            String decadeText = Integer.toString(decade);
-            createLine(newline, GRAPH_MARGIN_SIZE / 2.0, newline, getHeight() - GRAPH_MARGIN_SIZE / 2.0, COLOR_LINE);
-            createLabel(decadeText, newline, getHeight() - GRAPH_MARGIN_SIZE / 2.0, MOVE_TEXT, MOVE_TEXT, SIZE_TEXT_AGE_NAME);
-            newline += wight;
-            decade += INTERVAL_BETWEEN_YEARS;
+            double x = GRAPH_MARGIN_SIZE + i * decadeWidth;
+            int decade = START_DECADE + i * INTERVAL_BETWEEN_YEARS;
+
+            createLine(x, top, x, bottom, COLOR_LINE);
+            createLabel(Integer.toString(decade), x, bottom, MOVE_TEXT, MOVE_TEXT, SIZE_TEXT_AGE_NAME, FIELD_COLOR);
         }
     }
 
@@ -102,32 +116,49 @@ public class NameSurferGraph extends GCanvas
      */
     private void drawGraphName() {
         // Variables modified at each loop iteration to construct the next step of the graph
-        double wight = (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES;
+        double lineSpasing = (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES;
         double newline = GRAPH_MARGIN_SIZE;
         int decade = START_DECADE;
 
         for (int j = 0; j < N_DECADES; j++) {
-            if (!graph.isEmpty()) {
-                for (int i = 0; i < graph.size(); i++) {
-                    String name = graph.get(i).getName();
-                    double pointOfName = pointOfGraph(graph.get(i), decade);
-                    createLabel(name, newline, pointOfName, 0, HEIGHT_NAME, SIZE_TEXT_AGE_NAME);
-                    createOval(newline, pointOfName, colors[i % COLORS_COUNT]);
 
-                    if (decade != START_DECADE) {
-                        // Create a graph line starting from the second decade to use the previous value
-                        // and avoid going out of array bounds.
-                        // Drawing is performed using the points obtained for rendering the name.
-                        double pointOfRank1 = pointOfGraph(graph.get(i), decade-INTERVAL_BETWEEN_YEARS);
-                        createLine(newline, pointOfName, newline - (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES,
-                                pointOfRank1, colors[i % COLORS_COUNT]);
-                    }
+            for (int i = 0; i < graph.size(); i++) {
+                drawNameAtDecade(i, newline, decade);
+                if (decade != START_DECADE) {
+                    drawLineToPreviousDecade(i, decade, newline, lineSpasing);
                 }
             }
-            newline += wight;
+
+            newline += lineSpasing;
             decade += INTERVAL_BETWEEN_YEARS;
         }
     }
+
+    /**
+     * Create a graph line starting from the second decade to use the previous value
+     * and avoid going out of array bounds.
+     * Drawing is performed using the points obtained for rendering the name.
+     *
+     * @param i
+     * @param decade
+     * @param newline
+     */
+    private void drawLineToPreviousDecade(int i, int decade, double newline, double width) {
+
+        double pointOfRank1 = pointOfGraph(graph.get(i), decade - INTERVAL_BETWEEN_YEARS);
+        double pointOfName = pointOfGraph(graph.get(i), decade);
+
+        createLine(newline, pointOfName, newline - width,
+                pointOfRank1, colors[i % COLORS_COUNT]);
+    }
+
+    private void drawNameAtDecade(int i, double newline, int decade) {
+        String name = graph.get(i).getName();
+        double pointOfName = pointOfGraph(graph.get(i), decade);
+        createLabel(name, newline, pointOfName, 0, HEIGHT_NAME, SIZE_TEXT_AGE_NAME, colors[i % COLORS_COUNT]);
+        createOval(newline, pointOfName, colors[i % COLORS_COUNT]);
+    }
+
 
     /**
      * Calculates the Y-axis coordinate height for a name's rank point
@@ -154,7 +185,6 @@ public class NameSurferGraph extends GCanvas
     }
 
     public void componentResized(ComponentEvent e) {
-        removeAll();
         update();
     }
 
@@ -162,9 +192,9 @@ public class NameSurferGraph extends GCanvas
     }
 
     private void createLine(double x, double y, double x2, double y2, Color color) {
-        GLine Line = new GLine(x, y, x2, y2);
-        Line.setColor(color);
-        add(Line);
+        GLine line = new GLine(x, y, x2, y2);
+        line.setColor(color);
+        add(line);
     }
 
     /**
@@ -177,9 +207,9 @@ public class NameSurferGraph extends GCanvas
      * @param heightForY additional offset added to the Y coordinate
      * @param size       the font size of the label text
      */
-    private void createLabel(String text, double x, double y, double heightForX, double heightForY, int size) {
+    private void createLabel(String text, double x, double y, double heightForX, double heightForY, int size, Color color) {
         GLabel label = new GLabel(text, x + heightForX, y + heightForY);
-        label.setColor(Color.BLACK);
+        label.setColor(color);
         label.setFont(new Font(FONT_NAME, Font.BOLD, size));
         add(label);
     }
@@ -193,9 +223,10 @@ public class NameSurferGraph extends GCanvas
      */
     private void createOval(double x, double y, Color color) {
         if (y == getHeight() - GRAPH_MARGIN_SIZE) {
-            createLabel(MAX_RANK_TOKEN, x, y, 0, MAX_RANK_TOKEN_Y_OFFSET, MAX_RANK_TOKEN_SIZE);
+            createLabel(MAX_RANK_TOKEN, x, y, 0, MAX_RANK_TOKEN_Y_OFFSET, MAX_RANK_TOKEN_SIZE, FIELD_COLOR);
         } else {
-            GOval oval = new GOval(x, y, SIZE_POINT, SIZE_POINT);
+            GOval oval = new GOval(x - SIZE_POINT / 2.0, y - SIZE_POINT / 2.0, SIZE_POINT, SIZE_POINT
+            );
             oval.setColor(color);
             oval.setFilled(true);
             add(oval);
