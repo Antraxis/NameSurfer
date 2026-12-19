@@ -17,53 +17,52 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
 
+/**
+ * In-memory database of historical baby name rankings loaded from a text file.
+ */
 public class NameSurferDataBase implements NameSurferConstants {
 
     /**
-     * Массив для хранения имени и его рангов записанных в очередности по годам
+     * Maps lowercase names to their corresponding {@link NameSurferEntry} records
+     * for case-insensitive O(1) lookups.
      */
-    HashMap<String, NameSurferEntry> nameSurfersMap = new HashMap<>();
-
-
+    private final HashMap<String, NameSurferEntry> nameSurfersMap = new HashMap<>();
 
     /**
-     * Creates a new NameSurferDataBase and initializes it using the
-     * data in the specified file.  The constructor throws an error
-     * exception if the requested file does not exist or if an error
-     * occurs as the file is being read.
+     * Creates a new {@code NameSurferDataBase} and populates it from the specified file.
+     * Shows an error dialog if reading fails instead of propagating {@link IOException}.
+     *
+     * @param filename path to the tab/space-delimited names dataset file
      */
     public NameSurferDataBase(String filename) {
-
         String line;
         try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
-
+            // Parse each non-null line into an entry and index by lowercase name
             while ((line = br.readLine()) != null) {
-               NameSurferEntry entry= new NameSurferEntry(line);
+                NameSurferEntry entry = new NameSurferEntry(line);
                 String name = entry.getName();
-                nameSurfersMap.put(name, entry);
+                nameSurfersMap.put(name.toLowerCase(), entry);
             }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null, "File not found");
         }
-
     }
 
     /**
-     * метод получает имя из программы
-     * ишет имя в hashMap если находит возврашает
-     * если не находит возврашает null
-     * заменчание поскольку использован HashMap и теперь непонятно зачем
-     * в классе NameSurferEntry метод принемает строку(но это было предусмотренно заданием )
-     * а метод findEntry возврашает обьект
-     * использован конструкт когда  данные HashMap преобразованны в строку
-     * запакованны в обьект ради сохранения индентичности задания
+     * Looks up a name in the database using case-insensitive matching.
+     * Note: the assignment's API expects a raw string line in {@link NameSurferEntry}
+     * and an object return here, so this class keeps that contract even though
+     * the map already stores the parsed entry.
+     *
+     * @param name target name to search for
+     * @return the matching {@link NameSurferEntry}, or {@code null} if not found
      */
     public NameSurferEntry findEntry(String name) {
-        if (nameSurfersMap.get(name) != null) {
-            return nameSurfersMap.get(name);
+        String nameLower = name.toLowerCase();
+        if (nameSurfersMap.get(nameLower) != null) {
+            return nameSurfersMap.get(nameLower);
         }
         return null;
     }
-
 }
 

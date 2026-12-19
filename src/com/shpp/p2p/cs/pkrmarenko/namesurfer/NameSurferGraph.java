@@ -19,26 +19,32 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.util.ArrayList;
 
+/**
+ * Drawing canvas that renders decade grids, rank curves, data markers,
+ * and name labels for tracked {@link NameSurferEntry} records.
+ */
 public class NameSurferGraph extends GCanvas
         implements NameSurferConstants, ComponentListener {
 
-    // List of entries received from the database
+    // Entries currently plotted on the graph
     private final ArrayList<NameSurferEntry> graph = new ArrayList<>();
 
-    // Array used for storing graph colors as well as grid elements
+    // Palette cycled across plotted name series
     private final Color[] colors = new Color[]{Color.BLUE, Color.RED, Color.MAGENTA, Color.BLACK};
 
+    // Controls whether background grid lines and decade labels are drawn
     private boolean grid = true;
 
     /**
-     * Creates a new NameSurferGraph object that displays the data.
+     * Creates a new {@code NameSurferGraph} and registers it as its own component listener
+     * so resize events trigger a redraw.
      */
     public NameSurferGraph() {
         addComponentListener(this);
     }
 
     /**
-     * Clears the list of name surfer entries stored inside this class.
+     * Clears all plotted name entries from the graph and redraws the canvas.
      */
     public void clear() {
         graph.clear();
@@ -46,9 +52,10 @@ public class NameSurferGraph extends GCanvas
     }
 
     /**
-     * Adds a new NameSurferEntry to the list of entries on the display.
-     * Note that this method does not actually draw the graph, but
-     * simply stores the entry; the graph is drawn by calling update.
+     * Adds a new {@link NameSurferEntry} to the display list if it is non-null and not already present,
+     * then redraws the canvas.
+     *
+     * @param entry the name entry to add to the graph
      */
     public void addEntry(NameSurferEntry entry) {
         if (entry != null && !graph.contains(entry)) {
@@ -57,17 +64,17 @@ public class NameSurferGraph extends GCanvas
         }
     }
 
+    /**
+     * Toggles grid visibility on or off and redraws the graph.
+     */
     public void deleteGrid() {
         grid = !grid;
         update();
     }
 
     /**
-     * Updates the display image by deleting all the graphical objects
-     * from the canvas and then reassembling the display according to
-     * the list of entries. Your application must call update after
-     * calling either clear or addEntry; update is also called whenever
-     * the size of the canvas changes.
+     * Updates the display image by removing all graphical objects from the canvas
+     * and reassembling the grid (if enabled) and plotted name curves.
      */
     public void update() {
         removeAll();
@@ -78,7 +85,7 @@ public class NameSurferGraph extends GCanvas
     }
 
     /**
-     * Draws the application grid with decade indicators and boundary lines.
+     * Draws the plot boundaries, vertical decade columns, and decade labels.
      */
     private void createGridForGraph() {
         double plotWidth = getWidth() - GRAPH_MARGIN_SIZE * 2.0;
@@ -88,6 +95,9 @@ public class NameSurferGraph extends GCanvas
         createVerticalLines(decadeWidth);
     }
 
+    /**
+     * Draws the top and bottom horizontal border lines of the plotting area.
+     */
     private void createHorizontalBoundaryLines() {
         double left = GRAPH_MARGIN_SIZE;
         double right = getWidth() - GRAPH_MARGIN_SIZE;
@@ -98,6 +108,11 @@ public class NameSurferGraph extends GCanvas
         createLine(left, bottom, right, bottom, COLOR_LINE);
     }
 
+    /**
+     * Draws vertical guide lines and year labels for each decade.
+     *
+     * @param decadeWidth horizontal spacing allocated to each decade column
+     */
     private void createVerticalLines(double decadeWidth) {
         double top = GRAPH_MARGIN_SIZE / 2.0;
         double bottom = getHeight() - GRAPH_MARGIN_SIZE / 2.0;
@@ -112,16 +127,15 @@ public class NameSurferGraph extends GCanvas
     }
 
     /**
-     * Draws the graph lines and data points based on the ranks of each name entry.
+     * Draws all plotted name series, markers, labels, and connecting lines across every decade.
      */
     private void drawGraphName() {
-        // Variables modified at each loop iteration to construct the next step of the graph
+        // Advance X position and decade year together across columns
         double lineSpacing = (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES;
         double newline = GRAPH_MARGIN_SIZE;
         int decade = START_DECADE;
 
         for (int j = 0; j < N_DECADES; j++) {
-
             for (int i = 0; i < graph.size(); i++) {
                 drawNameAtDecade(i, newline, decade);
                 if (decade != START_DECADE) {
@@ -135,16 +149,15 @@ public class NameSurferGraph extends GCanvas
     }
 
     /**
-     * Create a graph line starting from the second decade to use the previous value
-     * and avoid going out of array bounds.
-     * Drawing is performed using the points obtained for rendering the name.
+     * Draws a segment connecting the current decade's rank point to the previous decade's point
+     * for the {@code i}-th entry.
      *
-     * @param i
-     * @param decade
-     * @param newline
+     * @param i       index of the entry in {@code graph}
+     * @param decade  current decade year
+     * @param newline X coordinate for the current decade
+     * @param width   horizontal distance between consecutive decades
      */
     private void drawLineToPreviousDecade(int i, int decade, double newline, double width) {
-
         double pointOfRank1 = pointOfGraph(graph.get(i), decade - INTERVAL_BETWEEN_YEARS);
         double pointOfName = pointOfGraph(graph.get(i), decade);
 
@@ -152,24 +165,29 @@ public class NameSurferGraph extends GCanvas
                 pointOfRank1, colors[i % COLORS_COUNT]);
     }
 
+    /**
+     * Draws the name label and rank marker for the {@code i}-th entry at the given decade.
+     *
+     * @param i       index of the entry in {@code graph}
+     * @param newline X coordinate for the current decade
+     * @param decade  decade year being rendered
+     */
     private void drawNameAtDecade(int i, double newline, int decade) {
         String name = graph.get(i).getName();
-        int rank =graph.get(i).getRank(decade);
+        int rank = graph.get(i).getRank(decade);
         double pointOfName = pointOfGraph(graph.get(i), decade);
 
         createLabel(name, newline, pointOfName, 0, HEIGHT_NAME, SIZE_TEXT_AGE_NAME, colors[i % COLORS_COUNT]);
-        createOval(newline, pointOfName, colors[i % COLORS_COUNT],rank);
+        createOval(newline, pointOfName, colors[i % COLORS_COUNT], rank);
     }
 
-
     /**
-     * Calculates the Y-axis coordinate height for a name's rank point
-     * to build the graph and display the name properly.
+     * Computes the Y coordinate for a name's rank in a given decade.
+     * Unranked entries ({@code rank == 0}) are anchored along the bottom margin.
      *
-     * @param nameEntry the object storing name data located within the graph array
-     * @param decade    the year for which the point height on the coordinate axis is calculated
-     *                  //     * @param time      the time interval offset used for the graph segment
-     * @return the Y-axis coordinate height for the point
+     * @param nameEntry entry containing historical rank data
+     * @param decade    decade year to plot
+     * @return Y coordinate on the canvas
      */
     public double pointOfGraph(NameSurferEntry nameEntry, int decade) {
         int rank = nameEntry.getRank(decade);
@@ -180,19 +198,40 @@ public class NameSurferGraph extends GCanvas
         }
     }
 
+    /** {@inheritDoc} */
+    @Override
     public void componentHidden(ComponentEvent e) {
     }
 
+    /** {@inheritDoc} */
+    @Override
     public void componentMoved(ComponentEvent e) {
     }
 
+    /**
+     * Redraws the graph whenever the canvas is resized.
+     *
+     * @param e component resize event
+     */
+    @Override
     public void componentResized(ComponentEvent e) {
         update();
     }
 
+    /** {@inheritDoc} */
+    @Override
     public void componentShown(ComponentEvent e) {
     }
 
+    /**
+     * Creates and adds a colored line segment to the canvas.
+     *
+     * @param x     starting X coordinate
+     * @param y     starting Y coordinate
+     * @param x2    ending X coordinate
+     * @param y2    ending Y coordinate
+     * @param color stroke color
+     */
     private void createLine(double x, double y, double x2, double y2, Color color) {
         GLine line = new GLine(x, y, x2, y2);
         line.setColor(color);
@@ -200,14 +239,15 @@ public class NameSurferGraph extends GCanvas
     }
 
     /**
-     * Creates and displays a new text label on the graph with specified positioning and styling.
+     * Creates and adds a styled text label at an offset from {@code (x, y)}.
      *
-     * @param text       the string text to display
-     * @param x          the base X coordinate
-     * @param y          the base Y coordinate
-     * @param heightForX additional offset added to the X coordinate
-     * @param heightForY additional offset added to the Y coordinate
-     * @param size       the font size of the label text
+     * @param text     label text to display
+     * @param x        base X coordinate
+     * @param y        base Y coordinate
+     * @param heightForX horizontal offset applied to {@code x}
+     * @param heightForY vertical offset applied to {@code y}
+     * @param size     bold font size
+     * @param color    text color
      */
     private void createLabel(String text, double x, double y, double heightForX, double heightForY, int size, Color color) {
         GLabel label = new GLabel(text, x + heightForX, y + heightForY);
@@ -217,18 +257,19 @@ public class NameSurferGraph extends GCanvas
     }
 
     /**
-     * Draws either a filled oval point or a max-rank token symbol depending on the point's position.
+     * Draws either a filled circular marker for ranked entries or the unranked token symbol
+     * when {@code rank == 0}.
      *
-     * @param x     the X coordinate of the point
-     * @param y     the Y coordinate of the point
-     * @param color the fill color for the oval point
+     * @param x     X coordinate of the data point
+     * @param y     Y coordinate of the data point
+     * @param color color used for the marker or token
+     * @param rank  rank value for the current decade (0 indicates unranked)
      */
-    private void createOval(double x, double y, Color color,int rank) {
+    private void createOval(double x, double y, Color color, int rank) {
         if (rank == 0) {
             createLabel(MAX_RANK_TOKEN, x, y, 0, MAX_RANK_TOKEN_Y_OFFSET, MAX_RANK_TOKEN_SIZE, color);
         } else {
-            GOval oval = new GOval(x - SIZE_POINT / 2.0, y - SIZE_POINT / 2.0, SIZE_POINT, SIZE_POINT
-            );
+            GOval oval = new GOval(x - SIZE_POINT / 2.0, y - SIZE_POINT / 2.0, SIZE_POINT, SIZE_POINT);
             oval.setColor(color);
             oval.setFilled(true);
             add(oval);
