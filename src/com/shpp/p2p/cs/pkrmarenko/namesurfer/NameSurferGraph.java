@@ -116,7 +116,7 @@ public class NameSurferGraph extends GCanvas
      */
     private void drawGraphName() {
         // Variables modified at each loop iteration to construct the next step of the graph
-        double lineSpasing = (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES;
+        double lineSpacing = (getWidth() - GRAPH_MARGIN_SIZE * 2.0) / N_DECADES;
         double newline = GRAPH_MARGIN_SIZE;
         int decade = START_DECADE;
 
@@ -125,11 +125,11 @@ public class NameSurferGraph extends GCanvas
             for (int i = 0; i < graph.size(); i++) {
                 drawNameAtDecade(i, newline, decade);
                 if (decade != START_DECADE) {
-                    drawLineToPreviousDecade(i, decade, newline, lineSpasing);
+                    drawLineToPreviousDecade(i, decade, newline, lineSpacing);
                 }
             }
 
-            newline += lineSpasing;
+            newline += lineSpacing;
             decade += INTERVAL_BETWEEN_YEARS;
         }
     }
@@ -154,9 +154,11 @@ public class NameSurferGraph extends GCanvas
 
     private void drawNameAtDecade(int i, double newline, int decade) {
         String name = graph.get(i).getName();
+        int rank =graph.get(i).getRank(decade);
         double pointOfName = pointOfGraph(graph.get(i), decade);
+
         createLabel(name, newline, pointOfName, 0, HEIGHT_NAME, SIZE_TEXT_AGE_NAME, colors[i % COLORS_COUNT]);
-        createOval(newline, pointOfName, colors[i % COLORS_COUNT]);
+        createOval(newline, pointOfName, colors[i % COLORS_COUNT],rank);
     }
 
 
@@ -221,9 +223,9 @@ public class NameSurferGraph extends GCanvas
      * @param y     the Y coordinate of the point
      * @param color the fill color for the oval point
      */
-    private void createOval(double x, double y, Color color) {
-        if (y == getHeight() - GRAPH_MARGIN_SIZE) {
-            createLabel(MAX_RANK_TOKEN, x, y, 0, MAX_RANK_TOKEN_Y_OFFSET, MAX_RANK_TOKEN_SIZE, FIELD_COLOR);
+    private void createOval(double x, double y, Color color,int rank) {
+        if (rank == 0) {
+            createLabel(MAX_RANK_TOKEN, x, y, 0, MAX_RANK_TOKEN_Y_OFFSET, MAX_RANK_TOKEN_SIZE, color);
         } else {
             GOval oval = new GOval(x - SIZE_POINT / 2.0, y - SIZE_POINT / 2.0, SIZE_POINT, SIZE_POINT
             );
