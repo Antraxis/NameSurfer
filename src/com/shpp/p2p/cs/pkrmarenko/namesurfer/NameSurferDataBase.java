@@ -40,7 +40,7 @@ public class NameSurferDataBase implements NameSurferConstants {
             while ((line = br.readLine()) != null) {
                NameSurferEntry entry= new NameSurferEntry(line);
                 String name = entry.getName();
-                nameSurfersMap.put(name, entry);
+                nameSurfersMap.put(name.toLowerCase(), entry);
             }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null, "File not found");
@@ -59,8 +59,9 @@ public class NameSurferDataBase implements NameSurferConstants {
      * запакованны в обьект ради сохранения индентичности задания
      */
     public NameSurferEntry findEntry(String name) {
-        if (nameSurfersMap.get(name) != null) {
-            return nameSurfersMap.get(name);
+        String nameLower = name.toLowerCase();
+        if (nameSurfersMap.get(nameLower) != null) {
+            return nameSurfersMap.get(nameLower);
         }
         return null;
     }
